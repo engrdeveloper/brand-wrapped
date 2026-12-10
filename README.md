@@ -8,6 +8,18 @@ A 2026 year-in-review for brands and advertisers on Meta. You connect an ad acco
 
 There is a full **demo mode** with three fictional brands: Café Lumière (a café in Lyon), Dewdrop Skin (a DTC skincare brand in Austin) and Ironclad Studio (a fitness studio in Manchester). Each has a year of campaigns, ad sets, ads with copy and generated creatives, daily insights, audience breakdowns, and Facebook/Instagram posts.
 
+## Demo
+
+Video walkthrough (demo data only): [docs/demo/brand-wrapped-demo.mp4](docs/demo/brand-wrapped-demo.mp4)
+
+| | |
+|---|---|
+| ![Home](docs/screenshots/01-desktop-light-home.png) | ![Spend story](docs/screenshots/02-desktop-light-story-spend.png) |
+| ![Money-wasters](docs/screenshots/12-desktop-dark-story-waste.png) | ![Dashboard](docs/screenshots/04-desktop-light-dashboard-overview.png) |
+| ![2027 plan](docs/screenshots/13-desktop-dark-story-plan.png) | ![Share page](docs/screenshots/08-desktop-light-share-page.png) |
+
+More screenshots are in [docs/screenshots](docs/screenshots), and share cards are in [docs/cards](docs/cards).
+
 ## Stack
 
 - React 19 + Vite 8, Fraunces + Inter, light and dark mode
