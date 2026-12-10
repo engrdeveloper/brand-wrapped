@@ -688,9 +688,14 @@ th {
   border-radius: 99px;
   transition: width 0.6s ease;
 }
+.bars.ranked .bar-fill {
+  background: color-mix(in srgb, currentColor 38%, transparent);
+}
+.bars.ranked .bar-fill.good,
 .bar-fill.good {
   background: var(--good);
 }
+.bars.ranked .bar-fill.bad,
 .bar-fill.bad {
   background: var(--bad);
 }
@@ -1096,6 +1101,9 @@ th {
   font-size: 1.6rem;
   color: var(--accent);
   font-weight: 600;
+}
+.share-page .card-preview {
+  margin-bottom: 28px;
 }
 .share-page blockquote {
   font-family: var(--serif);

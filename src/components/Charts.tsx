@@ -67,7 +67,7 @@ export function Bars({
   const lo = Math.min(...vals);
   const hi = Math.max(...vals);
   return (
-    <div className="bars">
+    <div className={best || worst ? "bars ranked" : "bars"}>
       {rows.map((r) => (
         <div className="bar-row" key={r.label}>
           <div className="bar-label">

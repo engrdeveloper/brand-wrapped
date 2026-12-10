@@ -157,16 +157,17 @@ export function mockWords(d: Digest): RecapWords {
   const lowTopic = solidTopics[solidTopics.length - 1];
   const h = o.habits;
 
-  const persona =
-    bestHook?.key === "scarcity"
-      ? "The Velvet-Rope Marketer"
-      : bestHook?.key === "pov"
-        ? "The Phone-Camera Auteur"
-        : bestHook?.key === "question"
-          ? "The Professional Question-Asker"
-          : bestStyle?.key === "ugc"
-            ? "The Phone-Camera Auteur"
-            : "The Quiet Optimiser";
+  const PERSONAS: Record<string, string[]> = {
+    scarcity: ["The Velvet-Rope Marketer", "The Last-Spot Whisperer"],
+    pov: ["The Phone-Camera Auteur", "The Main-Character Marketer"],
+    question: ["The Professional Question-Asker", "The Curiosity Merchant"],
+    social_proof: ["The Word-of-Mouth Machine", "The Review Collector"],
+    number: ["The Listicle Laureate", "The Numbers Person"],
+    offer: ["The Deal Dealer", "The Coupon Poet"],
+    statement: ["The Quiet Optimiser", "The Understated Brand"],
+  };
+  const pool = PERSONAS[bestHook?.key ?? "statement"] ?? PERSONAS.statement!;
+  const persona = pool[(d.brand.id.length + 1) % pool.length]!;
 
   const toast = [
     top
