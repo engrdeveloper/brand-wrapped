@@ -372,10 +372,12 @@ export function computeDigest(data: Dataset): Digest {
       growth: start ? (end - start) / start : null,
     };
   };
+  const uniqueCaptions = (posts: OrganicPost[]) => {
+    const seen = new Set<string>();
+    return posts.filter((p) => (seen.has(p.caption) ? false : (seen.add(p.caption), true)));
+  };
   const topBy = (posts: OrganicPost[]) =>
-    [...posts]
-      .filter((p) => !p.boosted)
-      .sort((a, b) => engagements(b) - engagements(a))
+    uniqueCaptions([...posts].filter((p) => !p.boosted).sort((a, b) => engagements(b) - engagements(a)))
       .slice(0, 3)
       .map(toSummary);
 
@@ -457,9 +459,9 @@ export function computeDigest(data: Dataset): Digest {
         organicAvgRate,
       };
     });
-  const boostCandidates = [...nonBoosted]
-    .filter((p) => p.reach > 0)
-    .sort((a, b) => engagements(b) / b.reach - engagements(a) / a.reach)
+  const boostCandidates = uniqueCaptions(
+    [...nonBoosted].filter((p) => p.reach > 0).sort((a, b) => engagements(b) / b.reach - engagements(a) / a.reach),
+  )
     .filter((p) => p.reach >= (organicPosts.length ? sum(organicPosts.map((x) => x.reach)) / organicPosts.length : 0))
     .slice(0, 3)
     .map(toSummary);

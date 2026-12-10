@@ -49,3 +49,10 @@ export const MONTHS_LONG = [
   "December",
 ];
 export const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+
+// "table bookings via DM" -> "bookings", "trial sign-ups" -> "sign-ups", "orders" -> "orders"
+export function resultShort(label: string): string {
+  const head = label.split(/\s+via\s+/)[0] ?? label;
+  const words = head.split(" ");
+  return words[words.length - 1] ?? label;
+}
