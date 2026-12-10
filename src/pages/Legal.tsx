@@ -40,7 +40,7 @@ export function PrivacyPage() {
         </ul>
         <h2>Retention</h2>
         <p>
-          Synced data and your token are kept until you delete them, or 90 days after your last visit, whichever comes first. Public share pages contain only the
+          Synced data and your token are kept until you delete them. If you don't use the app for 90 days, they are deleted automatically. Public share pages contain only the
           snapshot you chose to share (no audience data, no money-wasters, and no spend unless you opt in).
         </p>
         <h2>Deleting your data</h2>

@@ -46,6 +46,7 @@ async function sessionConnection(c: Context): Promise<{ connectionId: string; to
   );
   const row = r.rows[0];
   if (!row) return null;
+  await poolQuery(`UPDATE connections SET updated_at = now() WHERE id = $1 AND updated_at < now() - interval '1 hour'`, [row.connection_id]);
   return { connectionId: String(row.connection_id), token: decrypt(String(row.token_enc)), metaUserId: String(row.meta_user_id) };
 }
 
@@ -153,6 +154,7 @@ app.get("/meta/status", async (c) => {
 app.get("/meta/login", async (c) => {
   const cfg = metaConfig();
   if (!cfg) return c.redirect("/connect?error=not_configured");
+  await purgeStale().catch(() => undefined);
   const state = randomId(24);
   await poolQuery(`INSERT INTO oauth_states (state) VALUES ($1)`, [state]);
   setCookie(c, "bw_oauth", state, { httpOnly: true, secure: secureCookies(c), sameSite: "Lax", path: "/api/meta", maxAge: 600 });
@@ -258,6 +260,14 @@ app.delete("/me", async (c) => {
   deleteCookie(c, SESSION, { path: "/" });
   return c.json({ deleted: true });
 });
+
+// Retention promised in the privacy policy: data is removed 90 days after last use.
+// Runs opportunistically on login so it needs no scheduler.
+export async function purgeStale() {
+  await poolQuery(`DELETE FROM sessions WHERE expires_at < now()`);
+  await poolQuery(`DELETE FROM connections WHERE updated_at < now() - interval '90 days'`);
+  await poolQuery(`DELETE FROM oauth_states WHERE created_at < now() - interval '1 day'`);
+}
 
 async function deleteUserData(metaUserId: string) {
   // wraps, sessions and shares cascade from connections.

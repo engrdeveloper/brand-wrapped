@@ -41,7 +41,7 @@ See `.env.example`. Without `META_APP_ID`, `META_APP_SECRET` and `TOKEN_ENC_KEY`
 - Login uses `config_id` + `response_type=code` (Facebook Login for Business). The code is exchanged on the server, and the token is encrypted with AES-256-GCM before storage. Every Graph call carries `appsecret_proof`.
 - Sync reads `act_{id}/insights` at `level=ad`, `time_increment=1` (async report run); breakdowns `age,gender` and `publisher_platform,platform_position`; ads, ad sets and campaigns via multi-ID reads; Page posts with `post_media_view` / `post_total_media_view_unique`; and Instagram media with `views,reach,saved,shares`.
 - `POST /api/meta/deauthorize` and `POST /api/meta/data-deletion` verify Meta's `signed_request` and delete everything for that user. `/data-deletion?code=` shows the status.
-- Setup checklist and API notes: see `../PLAN.md`.
+- Setup checklist and API notes: see `docs/PLAN.md`.
 
 ## Safety switches
 

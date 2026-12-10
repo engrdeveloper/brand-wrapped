@@ -2,7 +2,7 @@ import { NetlifyDB } from "@netlify/database-dev";
 import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import app from "../server/app";
+import app, { purgeStale } from "../server/app";
 import { aiCaps, aiUsage, composeRecap, liveCallAllowed } from "../server/ai";
 import { encrypt, signRequestForTest } from "../server/crypto";
 import { closeDb, poolQuery } from "../server/db";
@@ -159,4 +159,13 @@ test("AI caps count live runs per day, per IP-hour and per subject", async () =>
   delete process.env.AI_DAILY_CAP;
   expect(aiCaps().globalPerDay).toBe(150);
   await poolQuery(`DELETE FROM ai_runs`);
+});
+
+test("retention purge removes connections unused for 90 days", async () => {
+  process.env.TOKEN_ENC_KEY = randomBytes(32).toString("base64");
+  await poolQuery(`INSERT INTO connections (id, meta_user_id, token_enc, updated_at) VALUES ('old','u-old',$1, now() - interval '91 days'), ('new','u-new',$1, now())`, [encrypt("t")]);
+  await purgeStale();
+  const r = await poolQuery(`SELECT id FROM connections ORDER BY id`);
+  expect(r.rows.map((x) => x.id)).toEqual(["new"]);
+  await poolQuery(`DELETE FROM connections`);
 });
