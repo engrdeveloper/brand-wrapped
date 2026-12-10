@@ -1,5 +1,7 @@
 # Brand Wrapped
 
+**Live demo: [https://brand-wrapped.netlify.app](https://brand-wrapped.netlify.app)** (three demo brands, no login needed)
+
 A 2026 year-in-review for brands and advertisers on Meta. You connect an ad account, a Facebook Page and an Instagram professional account through Facebook Login for Business, and get back:
 
 - **Ads:** total spend and what it bought, a monthly cost-per-result trend, your top 5 ads and the 5 biggest money-wasters, the creative styles, hooks, ages and placements that won, and a 2027 budget plan (scale, stop, test next).
@@ -9,6 +11,8 @@ A 2026 year-in-review for brands and advertisers on Meta. You connect an ad acco
 There is a full **demo mode** with three fictional brands: Café Lumière (a café in Lyon), Dewdrop Skin (a DTC skincare brand in Austin) and Ironclad Studio (a fitness studio in Manchester). Each has a year of campaigns, ad sets, ads with copy and generated creatives, daily insights, audience breakdowns, and Facebook/Instagram posts.
 
 ## Demo
+
+**Try it live: [brand-wrapped.netlify.app](https://brand-wrapped.netlify.app)**. Open a demo brand, play the story, browse the dashboard, and make a share link.
 
 Video walkthrough (demo data only): [docs/demo/brand-wrapped-demo.mp4](docs/demo/brand-wrapped-demo.mp4)
 
@@ -27,6 +31,24 @@ More screenshots are in [docs/screenshots](docs/screenshots), and share cards ar
 - Netlify Database (Postgres) for encrypted tokens, sessions, synced wraps, shares, AI runs and deletion requests (`netlify/database/migrations`)
 - Netlify AI Gateway with `gpt-4.1-mini`, which is **off by default** (`AI_MODE=mock`)
 - Share cards: SVG built in `shared/share.ts`, rendered to PNG with `@resvg/resvg-wasm` and embedded OFL fonts
+
+## How it uses Netlify Database
+
+![How Brand Wrapped uses Netlify Database](docs/screenshots/netlify-database.png)
+
+Everything the server remembers lives in one Netlify Database (Postgres) schema, `netlify/database/migrations/0001_init.sql`, which Netlify applies on deploy:
+
+| Table | What it stores |
+|---|---|
+| `shares` | Public share links: slug, the card snapshot (JSONB) and a view counter. The `/s/<slug>` page and its PNG card are served from this row. |
+| `connections` | One row per connected Meta login. The access token is stored only as AES-256-GCM ciphertext (`token_enc`). |
+| `sessions` | 7-day login sessions that point at a connection. |
+| `wraps` | Synced Meta data (`dataset`), the computed `digest` and the `recap` for each year-in-review. |
+| `oauth_states` | One-time `state` values for the Facebook login redirect. |
+| `ai_runs` | AI usage log. It enforces the daily, per-IP and per-wrap caps and caches results by input hash. |
+| `deletion_requests` | Confirmation codes for Meta's data-deletion callback. |
+
+Code: the pooled client is in `server/db.ts` (`getDatabase()` from `@netlify/database`), queries are in `server/app.ts` and `server/ai.ts`, and encryption is in `server/crypto.ts`. Data older than 90 days is purged (`purgeStale`), and `POST /api/meta/data-deletion` removes a user's rows and returns a confirmation code.
 
 ## How it works
 
