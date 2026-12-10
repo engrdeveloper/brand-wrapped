@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Brand Wrapped: your year on Meta, wrapped</title>
+    <meta name="description" content="A 2026 year in review for Meta advertisers: ads, creatives, audiences, Facebook and Instagram posts, and a 2027 budget plan." />
+    <meta property="og:title" content="Brand Wrapped" />
+    <meta property="og:description" content="Your year on Meta, wrapped." />
+    <meta property="og:image" content="/api/demo/lumiere/card.png" />
+    <meta name="theme-color" content="#17120F" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      try {
+        const t = localStorage.getItem("bw-theme");
+        const dark = t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
