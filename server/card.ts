@@ -1,16 +1,24 @@
 // SVG -> PNG for share cards with resvg-wasm and embedded fonts.
-// Deploy note: the .wasm file is read from node_modules at runtime; if that path is
-// not bundled, the PNG route falls back to SVG (see app.ts).
+// Deploy note: Netlify Server's bundle does not include the .wasm file, so the
+// wasm binary is embedded (zlib + base64) in resvg-wasm.generated.ts. The
+// node_modules path is only a fallback; if both fail, the PNG route serves SVG.
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { inflateSync } from "node:zlib";
 import { FONTS } from "./fonts.generated.ts";
+import { RESVG_WASM_ZLIB_B64 } from "./resvg-wasm.generated.ts";
 
 let ready: Promise<typeof import("@resvg/resvg-wasm")> | null = null;
 
 async function load() {
   const mod = await import("@resvg/resvg-wasm");
-  const require = createRequire(import.meta.url);
-  const wasm = await readFile(require.resolve("@resvg/resvg-wasm/index_bg.wasm"));
+  let wasm: Uint8Array;
+  try {
+    wasm = inflateSync(Buffer.from(RESVG_WASM_ZLIB_B64, "base64"));
+  } catch {
+    const require = createRequire(import.meta.url);
+    wasm = await readFile(require.resolve("@resvg/resvg-wasm/index_bg.wasm"));
+  }
   await mod.initWasm(wasm);
   return mod;
 }
