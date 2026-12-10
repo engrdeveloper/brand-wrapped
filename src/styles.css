@@ -1251,3 +1251,11 @@ select {
     padding: 0;
   }
 }
+
+.logo,
+.topnav a { white-space: nowrap; }
+.topbar { gap: 12px; }
+@media (max-width: 420px) {
+  .topnav { gap: 12px; }
+  .topnav a.nav-demo { display: none; }
+}

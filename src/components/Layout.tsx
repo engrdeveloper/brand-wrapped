@@ -46,7 +46,7 @@ export function Layout({ children, wide }: { children: ReactNode; wide?: boolean
       <header className="topbar">
         <Logo />
         <nav className="topnav">
-          <NavLink to="/demo">Demo</NavLink>
+          <NavLink to="/demo" className="nav-demo">Demo</NavLink>
           <NavLink to="/connect">Connect Meta</NavLink>
           <ThemeToggle />
         </nav>
