@@ -1,0 +1,39 @@
+{
+  "name": "brand-wrapped",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "serve:local": "node scripts/serve.ts",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@fontsource/fraunces": "^5.3.1",
+    "@fontsource/inter": "^5.3.1",
+    "@hono/node-server": "^1.19.0",
+    "@netlify/database": "^2.0.4",
+    "@netlify/server": "^0.1.6",
+    "@resvg/resvg-wasm": "^2.6.2",
+    "hono": "^4.13.23",
+    "lucide-react": "^1.88.0",
+    "openai": "^7.71.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7"
+  },
+  "devDependencies": {
+    "@netlify/database-dev": "^1.0.2",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
