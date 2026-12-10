@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import path from "node:path";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import app from "../server/app";
-import { composeRecap, liveCallAllowed } from "../server/ai";
+import { aiCaps, aiUsage, composeRecap, liveCallAllowed } from "../server/ai";
 import { encrypt, signRequestForTest } from "../server/crypto";
 import { closeDb, poolQuery } from "../server/db";
 import { computeDigest } from "../shared/digest";
@@ -147,4 +147,16 @@ test("live AI can never run under tests, even with AI_MODE=live", async () => {
   } finally {
     process.env.AI_MODE = "mock";
   }
+});
+
+test("AI caps count live runs per day, per IP-hour and per subject", async () => {
+  await poolQuery(`INSERT INTO ai_runs (subject, ip_hash, mode, input_hash) VALUES ('wrap:a','ip1','live','h1'), ('wrap:a','ip1','live','h2'), ('wrap:b','ip2','live','h3'), ('wrap:a','ip1','mock','h4')`);
+  await poolQuery(`INSERT INTO ai_runs (subject, ip_hash, mode, input_hash, created_at) VALUES ('wrap:a','ip1','live','h5', now() - interval '2 hours')`);
+  const u = await aiUsage("wrap:a", "ip1");
+  expect(u).toEqual({ globalDay: 4, subjectDay: 3, ipHour: 2 });
+  process.env.AI_DAILY_CAP = "0";
+  expect(aiCaps().globalPerDay).toBe(0);
+  delete process.env.AI_DAILY_CAP;
+  expect(aiCaps().globalPerDay).toBe(150);
+  await poolQuery(`DELETE FROM ai_runs`);
 });

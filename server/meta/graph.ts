@@ -6,14 +6,16 @@ import { appSecretProof } from "../crypto.ts";
 export const GRAPH_HOST = "https://graph.facebook.com";
 
 export class GraphError extends Error {
-  constructor(
-    message: string,
-    public code: number | undefined,
-    public subcode: number | undefined,
-    public status: number,
-    public fbtraceId?: string,
-  ) {
+  code: number | undefined;
+  subcode: number | undefined;
+  status: number;
+  fbtraceId?: string;
+  constructor(message: string, code: number | undefined, subcode: number | undefined, status: number, fbtraceId?: string) {
     super(message);
+    this.code = code;
+    this.subcode = subcode;
+    this.status = status;
+    this.fbtraceId = fbtraceId;
   }
   get isRateLimit() {
     const c = this.code ?? 0;
@@ -40,7 +42,9 @@ export class Graph {
   lastUsage: Record<string, unknown> = {};
   private fetchImpl: typeof fetch;
   private sleep: (ms: number) => Promise<void>;
-  constructor(private opts: GraphOptions) {
+  private opts: GraphOptions;
+  constructor(opts: GraphOptions) {
+    this.opts = opts;
     this.fetchImpl = opts.fetchImpl ?? fetch;
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
