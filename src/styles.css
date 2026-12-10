@@ -1230,3 +1230,24 @@ select {
     grid-template-columns: minmax(80px, 38%) 1fr 64px;
   }
 }
+
+@media (max-height: 780px) and (min-width: 821px) {
+  .story .big {
+    font-size: clamp(1.3rem, 2.6vw, 2rem);
+  }
+  .ad-list.compact {
+    gap: 7px;
+  }
+  .ad-list.compact .chips {
+    display: none;
+  }
+  .ad-list.compact .ad-stats small:nth-of-type(n + 2) {
+    display: none;
+  }
+  .ad-list.compact .ad-stats small.bad-text {
+    display: block;
+  }
+  .story .slide {
+    padding: 0;
+  }
+}
